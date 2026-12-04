@@ -1,9 +1,8 @@
 return {
-  "phha/zenburn.nvim",
+  "cocopon/iceberg.vim",
   lazy = false,
   priority = 1000,
   config = function()
-    require("zenburn").setup()
-    vim.cmd.colorscheme("zenburn")
+    vim.cmd.colorscheme("iceberg")
   end,
 }

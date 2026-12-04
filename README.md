@@ -24,9 +24,10 @@ with the existing `.pre-commit-config.yaml`; `pre-commit` remains available when
 
 ## Shell prompt
 
-Starship uses a Zenburn palette matching Neovim, Bat, and Git diffs, with colors from
-[zenburn.nvim](https://github.com/phha/zenburn.nvim). The segmented prompt keeps its
-existing layout and uses muted red, orange, yellow, green, and blue.
+Starship uses an Iceberg palette matching Neovim, Bat, and Git diffs, with colors from
+[iceberg.vim](https://github.com/cocopon/iceberg.vim). The segmented prompt keeps its
+existing layout and uses a cool slate-to-cyan progression (`#1e2132` → `#2a3158` →
+`#444b71` → `#84a0c6` → `#89b8c2`), reserving warm accents for prompt status.
 
 Both bootstraps deploy `dotfiles/config/starship.toml`. To apply only the prompt config:
 
@@ -42,10 +43,11 @@ colors are configured separately in your terminal application.
 The bootstrap deploys global Git attributes to `~/.config/git/attributes`, including
 Markdown-aware diff hunk headers for `*.md` files. Git's generic diff heuristic can choose
 unrelated prose instead of nearby Markdown headings; this rule gives the `delta` pager
-useful section context when rendering diffs. The bootstrap also selects Delta's built-in
-`zenburn` syntax theme, matching the Zenburn theme used by Neovim. File names, hunk
-markers, line numbers, and Delta's existing boxes and lines use Zenburn's light-blue
-`#8cd0d3`. This affects diff presentation only; repository-local attributes can override it.
+useful section context when rendering diffs. The bootstrap also deploys a custom `iceberg`
+syntax theme (`dotfiles/config/bat/themes/iceberg.tmTheme`, built with `bat cache --build`)
+shared by Bat and Delta, matching the Iceberg theme used by Neovim. File names, hunk
+markers, line numbers, and Delta's existing boxes and lines use Iceberg's cyan
+`#89b8c2`. This affects diff presentation only; repository-local attributes can override it.
 
 ## Neovim
 

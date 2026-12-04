@@ -123,17 +123,23 @@ mkdir -p "${HOME}/.config/git"
 cp dotfiles/config/git/attributes "${HOME}/.config/git/attributes"
 git config --global core.attributesFile "${HOME}/.config/git/attributes"
 
+# Bat & Delta custom Iceberg syntax theme (delta reads bat's theme cache):
+BAT_THEMES_DIR="$(bat --config-dir)/themes"
+mkdir -p "${BAT_THEMES_DIR}"
+cp dotfiles/config/bat/themes/iceberg.tmTheme "${BAT_THEMES_DIR}/iceberg.tmTheme"
+bat cache --build
+
 # Configure delta as default git pager
 git config --global core.pager delta
 git config --global interactive.diffFilter "delta --color-only"
 git config --global delta.navigate true
 git config --global delta.dark true
-git config --global delta.syntax-theme zenburn
-git config --global delta.file-style '#8cd0d3'
-git config --global delta.file-decoration-style '#8cd0d3 ul'
-git config --global delta.hunk-header-decoration-style '#8cd0d3 box'
-git config --global delta.hunk-header-file-style '#8cd0d3'
-git config --global delta.hunk-header-line-number-style '#8cd0d3'
+git config --global delta.syntax-theme iceberg
+git config --global delta.file-style '#89b8c2'
+git config --global delta.file-decoration-style '#89b8c2 ul'
+git config --global delta.hunk-header-decoration-style '#89b8c2 box'
+git config --global delta.hunk-header-file-style '#89b8c2'
+git config --global delta.hunk-header-line-number-style '#89b8c2'
 git config --global merge.conflictStyle zdiff3
 
 # Rectangle: deploy custom window-snapping shortcuts (tuned for Kinesis Advantage 2 layout).

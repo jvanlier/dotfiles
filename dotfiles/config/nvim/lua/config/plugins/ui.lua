@@ -4,7 +4,7 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
     opts = {
       options = {
-        theme = "auto",         -- picks up zenburn via termguicolors
+        theme = "auto",         -- picks up iceberg via termguicolors
         globalstatus = true,
       },
       sections = {
