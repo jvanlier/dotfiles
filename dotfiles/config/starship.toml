@@ -1,15 +1,15 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
-[](red)\
+[](slate_dark)\
 $os\
 $hostname\
-[](bg:orange fg:red)\
+[](bg:slate fg:slate_dark)\
 $directory\
-[](bg:yellow fg:orange)\
+[](bg:slate_light fg:slate)\
 $git_branch\
 $git_status\
-[](fg:yellow bg:green)\
+[](fg:slate_light bg:blue)\
 $c\
 $rust\
 $golang\
@@ -20,18 +20,18 @@ $java\
 $kotlin\
 $haskell\
 $python\
-[](fg:green bg:blue)\
+[](fg:blue bg:cyan)\
 $time\
-[ ](fg:blue)\
+[ ](fg:cyan)\
 $cmd_duration\
 $line_break\
 $character"""
 
-palette = 'zenburn'
+palette = 'iceberg'
 
 [os]
 disabled = false
-style = "bg:red fg:background"
+style = "bg:slate_dark fg:foreground"
 
 [os.symbols]
 Windows = ""
@@ -57,17 +57,17 @@ RedHatEnterprise = "󱄛"
 
 [hostname]
 ssh_only = true
-style = "bg:red fg:background"
+style = "bg:slate_dark fg:foreground"
 format = '[ $hostname ]($style)'
 
 [username]
 show_always = true
-style_user = "bg:red fg:background"
-style_root = "bg:red fg:background"
+style_user = "bg:slate_dark fg:foreground"
+style_root = "bg:slate_dark fg:foreground"
 format = '[ $user]($style)'
 
 [directory]
-style = "bg:orange fg:background"
+style = "bg:slate fg:foreground_bright"
 format = "[ $path ]($style)"
 truncation_length = 3
 truncate_to_repo = false
@@ -76,103 +76,108 @@ fish_style_pwd_dir_length = 1
 
 [git_branch]
 symbol = ""
-style = "bg:yellow"
-format = '[[ $symbol $branch ](fg:background bg:yellow)]($style)'
+style = "bg:slate_light"
+format = '[[ $symbol $branch ](fg:foreground_bright bg:slate_light)]($style)'
 
 [git_status]
-style = "bg:yellow"
-format = '[[($all_status$ahead_behind )](fg:background bg:yellow)]($style)'
+style = "bg:slate_light"
+format = '[[($all_status$ahead_behind )](fg:foreground_bright bg:slate_light)]($style)'
 
 [nodejs]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:background bg:green)]($style)'
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 
 [bun]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:background bg:green)]($style)'
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 
 [c]
 symbol = " "
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:background bg:green)]($style)'
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 
 [rust]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:background bg:green)]($style)'
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 
 [golang]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:background bg:green)]($style)'
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 
 [php]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:background bg:green)]($style)'
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 
 [java]
 symbol = " "
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:background bg:green)]($style)'
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 
 [kotlin]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:background bg:green)]($style)'
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 
 [haskell]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:background bg:green)]($style)'
+style = "bg:blue"
+format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 
 [python]
 symbol = ""
-style = "bg:green"
+style = "bg:blue"
 # No $version: getting it runs `python --version` through the pyenv shim, which spawns
 # dozens of processes. With endpoint security scanning each one, that takes 0.3-1s per
 # prompt and can exceed command_timeout. Without $version, Starship never runs Python.
-format = '[[ $symbol(\(#$virtualenv\)) ](fg:background bg:green)]($style)'
+format = '[[ $symbol(\(#$virtualenv\)) ](fg:background bg:blue)]($style)'
 
 [docker_context]
 symbol = ""
-style = "bg:blue"
-format = '[[ $symbol( $context) ](fg:background bg:blue)]($style)'
+style = "bg:cyan"
+format = '[[ $symbol( $context) ](fg:background bg:cyan)]($style)'
 
 
 [time]
 disabled = false
 time_format = "%R"
-style = "bg:blue"
-format = '[[ $time ](fg:background bg:blue)]($style)'
+style = "bg:cyan"
+format = '[[ $time ](fg:background bg:cyan)]($style)'
 
 [line_break]
 disabled = false
 
 [character]
 disabled = false
-success_symbol = '[❯](bold fg:green)'
+success_symbol = '[❯](bold fg:cyan)'
 error_symbol = '[❯](bold fg:red)'
-vimcmd_symbol = '[❮](bold fg:green)'
-vimcmd_replace_one_symbol = '[❮](bold fg:blue)'
-vimcmd_replace_symbol = '[❮](bold fg:blue)'
-vimcmd_visual_symbol = '[❮](bold fg:yellow)'
+vimcmd_symbol = '[❮](bold fg:blue)'
+vimcmd_replace_one_symbol = '[❮](bold fg:purple)'
+vimcmd_replace_symbol = '[❮](bold fg:purple)'
+vimcmd_visual_symbol = '[❮](bold fg:orange)'
 
 [cmd_duration]
 show_milliseconds = true
 format = " in $duration "
-style = "bg:blue"
+style = "fg:blue"
 disabled = false
 show_notifications = false
 min_time_to_notify = 45000
 
-# Colors from phha/zenburn.nvim, with darker text for contrast on colored sections.
-[palettes.zenburn]
-background = "#000000"
-red = "#cc9393"
-orange = "#dfaf8f"
-yellow = "#f0dfaf"
-green = "#9ece9e"
-blue = "#8cd0d3"
+# Cool slate-to-cyan progression from cocopon/iceberg.vim; warm accents reserved for status.
+[palettes.iceberg]
+background = "#161821"
+foreground = "#c6c8d1"
+foreground_bright = "#eff0f4"
+slate_dark = "#1e2132"
+slate = "#2a3158"
+slate_light = "#444b71"
+blue = "#84a0c6"
+cyan = "#89b8c2"
+purple = "#a093c7"
+red = "#e27878"
+orange = "#e2a478"

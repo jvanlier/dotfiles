@@ -72,7 +72,7 @@ zle -N zle-keymap-select
 export LC_ALL=en_US.UTF-8
 export LANG=en_US.UTF-8
 
-# Needed to support zenburn vim theme on Linux:
+# Needed for 256-color terminal support on Linux:
 export TERM='xterm-256color'
 
 # Pyenv:
@@ -97,10 +97,10 @@ alias vim=nvim
 alias vi=nvim
 
 # Bat:
-export BAT_THEME=zenburn
+export BAT_THEME=iceberg
 
 # Make Docker builds readable on dark background (default is dark blue):
-export BUILDKIT_COLORS='run=140,208,211:cancel=140,208,211'
+export BUILDKIT_COLORS='run=137,184,194:cancel=137,184,194'
 
 # Kube:
 alias k=kubectl
