@@ -174,6 +174,9 @@ if [ ! -e "${HOME}/.local/bin/herdr-core" ] && ! command -v herdr-core > /dev/nu
     curl -fsSL https://releases.herdr.dev/core/install.sh | sh
 fi
 
+mkdir -p "${HOME}/.config/herdr-app"
+cp dotfiles/config/herdr-app/keys.json "${HOME}/.config/herdr-app/keys.json"
+
 echo -e "\nAll done!"
 echo "The prompt is now Starship (config: ~/.config/starship.toml). Requires a Nerd Font."
 echo "If this is the first time setting up iTerm2, set the font to 'JetBrainsMono Nerd Font' in iTerm2 → Settings → Profiles → Text → Font."
