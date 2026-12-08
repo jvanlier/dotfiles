@@ -118,5 +118,12 @@ underlying pref key is keyboard-specific (embeds the keyboard's vendor/product I
 and, if missing, herdr-core (`hc`) via the official installer. Both update themselves after that.
 
 Herdr uses its standard layout and spaces sidebar, consistent with the mobile app.
+`Cmd` + arrow focuses the adjacent split pane instead of `Cmd` + `Option` + arrow.
+`Cmd` + `Option` + `Shift` + arrow still swaps panes. In terminals, use `Ctrl+A` and
+`Ctrl+E` for start and end of line instead of `Cmd+Left` and `Cmd+Right`.
+
+The macOS bootstrap copies `dotfiles/config/herdr-app/keys.json` to
+`~/.config/herdr-app/keys.json`, replacing any existing keymap. Herdr reloads the file
+live and does not merge new default shortcuts into customized keymaps on upgrade.
 
 Not set up by `bootstrap-ubuntu.sh`: that one targets headless machines and the Docker CI.
