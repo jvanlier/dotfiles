@@ -122,6 +122,7 @@ Herdr uses `my-main`, a copy of its standard layout that doesn't fade unfocused 
 fade can only be turned off in a copy. The copy doesn't get Herdr's layout updates;
 re-clone with `herdr-app do layout.clone '{"name":"main","as":"my-main"}'` and set
 `veil` again to pick them up. The spaces sidebar is unchanged, consistent with the mobile app.
+
 `Cmd` + arrow focuses the adjacent split pane instead of `Cmd` + `Option` + arrow.
 `Cmd` + `Option` + `Shift` + arrow still swaps panes. In terminals, use `Ctrl+A` and
 `Ctrl+E` for start and end of line instead of `Cmd+Left` and `Cmd+Right`.
