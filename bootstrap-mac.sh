@@ -174,8 +174,12 @@ if [ ! -e "${HOME}/.local/bin/herdr-core" ] && ! command -v herdr-core > /dev/nu
     curl -fsSL https://releases.herdr.dev/core/install.sh | sh
 fi
 
-mkdir -p "${HOME}/.config/herdr-app"
+mkdir -p "${HOME}/.config/herdr-app/layouts"
 cp dotfiles/config/herdr-app/keys.json "${HOME}/.config/herdr-app/keys.json"
+# my-main: the standard layout without fading unfocused panes (veil 0).
+cp dotfiles/config/herdr-app/layouts/my-main.json "${HOME}/.config/herdr-app/layouts/my-main.json"
+herdr-app "do" layout.switch '{"name":"my-main"}' > /dev/null 2>&1 \
+    || echo "Open Herdr and switch to the my-main layout (Ctrl+Shift+L)."
 
 echo -e "\nAll done!"
 echo "The prompt is now Starship (config: ~/.config/starship.toml). Requires a Nerd Font."
