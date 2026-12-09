@@ -117,7 +117,11 @@ underlying pref key is keyboard-specific (embeds the keyboard's vendor/product I
 `bootstrap-mac.sh` installs the [Herdr](https://herdr.dev) app (Homebrew cask `herdr-app`)
 and, if missing, herdr-core (`hc`) via the official installer. Both update themselves after that.
 
-Herdr uses its standard layout and spaces sidebar, consistent with the mobile app.
+Herdr uses `my-main`, a copy of its standard layout that doesn't fade unfocused panes
+(`"veil": 0` instead of `0.15`). Herdr replaces its own layouts on every start, so the
+fade can only be turned off in a copy. The copy doesn't get Herdr's layout updates;
+re-clone with `herdr-app do layout.clone '{"name":"main","as":"my-main"}'` and set
+`veil` again to pick them up. The spaces sidebar is unchanged, consistent with the mobile app.
 `Cmd` + arrow focuses the adjacent split pane instead of `Cmd` + `Option` + arrow.
 `Cmd` + `Option` + `Shift` + arrow still swaps panes. In terminals, use `Ctrl+A` and
 `Ctrl+E` for start and end of line instead of `Cmd+Left` and `Cmd+Right`.
@@ -125,5 +129,7 @@ Herdr uses its standard layout and spaces sidebar, consistent with the mobile ap
 The macOS bootstrap copies `dotfiles/config/herdr-app/keys.json` to
 `~/.config/herdr-app/keys.json`, replacing any existing keymap. Herdr reloads the file
 live and does not merge new default shortcuts into customized keymaps on upgrade.
+It also copies `dotfiles/config/herdr-app/layouts/my-main.json` and switches to it
+if Herdr is open; otherwise switch with `Ctrl+Shift+L`.
 
 Not set up by `bootstrap-ubuntu.sh`: that one targets headless machines and the Docker CI.
