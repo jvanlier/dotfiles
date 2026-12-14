@@ -22,11 +22,11 @@ return {
 
       require("mason-lspconfig").setup({
         ensure_installed = is_headless and {} or {
-          "basedpyright",
-          "ruff",
-          "lua_ls",
-          "jsonls",
-          "yamlls",
+          "basedpyright@1.40.2",
+          "ruff@0.17.7",
+          "lua_ls@3.19.2",
+          "jsonls@4.10.0",
+          "yamlls@2.0.0",
         },
         -- automatic_enable calls vim.lsp.enable() for installed servers.
         -- Disabled headlessly so CI docker builds do not attempt LSP binary downloads.
