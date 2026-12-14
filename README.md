@@ -55,11 +55,15 @@ markers, line numbers, and Delta's existing boxes and lines use Iceberg's cyan
 
 Both bootstraps install [Worktrunk](https://worktrunk.dev) (`wt`) — via Homebrew on macOS
 and the statically-linked GitHub release binary (`~/.local/bin/wt`) on Debian/Ubuntu — and
-deploy `dotfiles/config/worktrunk/config.toml` to `~/.config/worktrunk/config.toml`
-(backing up any existing file first so machine-local `[projects.*]` entries are preserved).
-`dotfiles/.zshrc` loads the `wt` shell integration automatically when `wt` is on `PATH`.
-The config sets sibling worktree paths and a `[pre-start]` hook (`pi-mcp`) that, when
-`<bare-root>/.pi/mcp.json` exists in a bare-layout repository, symlinks
+deploy `dotfiles/config/worktrunk/config.base.toml` to
+`~/.config/worktrunk/config.base.toml`. `dotfiles/.zshrc` exports
+`WORKTRUNK_SYSTEM_CONFIG_PATH="${HOME}/.config/worktrunk/config.base.toml"` and loads the
+`wt` shell integration automatically when `wt` is on `PATH`, leaving
+`~/.config/worktrunk/config.toml` untouched for machine-local overrides and `[projects.*]`
+entries.
+
+The base config sets sibling worktree paths and a `[pre-start]` hook (`pi-mcp`) that,
+when `<bare-root>/.pi/mcp.json` exists in a bare-layout repository, symlinks
 `<worktree>/.pi/mcp.json` to it — sharing Pi's project-level MCP config across worktrees
 without creating `.pi/` in repos that don't use it or overwriting tracked `.pi/mcp.json`
 files.

@@ -110,7 +110,10 @@ alias kgn="\
   --label-columns node.kubernetes.io/role,kubernetes.io/arch,node.kubernetes.io/instance-type \
   --sort-by=\".status.conditions[?(@.reason == 'KubeletReady' )].lastTransitionTime\""
 
-# Worktrunk shell integration (directory switching & completions):
+# Worktrunk base config + shell integration (directory switching & completions).
+# Base config lives in config.base.toml so ~/.config/worktrunk/config.toml stays
+# untouched for machine-local overrides and [projects.*] entries.
+export WORKTRUNK_SYSTEM_CONFIG_PATH="${HOME}/.config/worktrunk/config.base.toml"
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
 # Starship prompt (renders only on Enter; no SIGWINCH redraw on window resize).
