@@ -58,10 +58,11 @@ and the statically-linked GitHub release binary (`~/.local/bin/wt`) on Debian/Ub
 deploy `dotfiles/config/worktrunk/config.toml` to `~/.config/worktrunk/config.toml`
 (backing up any existing file first so machine-local `[projects.*]` entries are preserved).
 `dotfiles/.zshrc` loads the `wt` shell integration automatically when `wt` is on `PATH`.
-The config sets sibling worktree paths and a `[pre-start]` hook (`pi-mcp`) that symlinks
-`<worktree>/.pi/mcp.json` to `<bare-root>/.pi/mcp.json` in bare-layout repositories,
-sharing Pi's project-level MCP config across worktrees without overwriting tracked
-`.pi/mcp.json` files.
+The config sets sibling worktree paths and a `[pre-start]` hook (`pi-mcp`) that, when
+`<bare-root>/.pi/mcp.json` exists in a bare-layout repository, symlinks
+`<worktree>/.pi/mcp.json` to it — sharing Pi's project-level MCP config across worktrees
+without creating `.pi/` in repos that don't use it or overwriting tracked `.pi/mcp.json`
+files.
 
 ## Neovim
 
