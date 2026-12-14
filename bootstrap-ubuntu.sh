@@ -23,13 +23,20 @@ sudo apt install --yes \
 
 # Neovim: apt version is too old on Ubuntu 24.04 / Debian 12; install from GitHub release.
 NVIM_VERSION="0.12.2"
+NVIM_COMMIT="4b35336f6f850ce68a230716401cdaa21bdb6a25"  # v0.12.2
 
 # Prebuilt path: fast, used everywhere with a normal 4KB memory page size
 # (x86_64, most aarch64, CI runners, Docker builds).
 install_neovim_prebuilt() {
     case "$(uname -m)" in
-        x86_64)  NVIM_TARBALL="nvim-linux-x86_64.tar.gz" ;;
-        aarch64) NVIM_TARBALL="nvim-linux-arm64.tar.gz"  ;;
+        x86_64)
+            NVIM_TARBALL="nvim-linux-x86_64.tar.gz"
+            NVIM_SHA256="31cf85945cb600d96cdf69f88bc68bec814acbff50863c5546adef3a1bcef260"
+            ;;
+        aarch64)
+            NVIM_TARBALL="nvim-linux-arm64.tar.gz"
+            NVIM_SHA256="f697d4e4582b6e4b5c3c26e76e06ce26efa08ba1768e03fd2733fcc422bb0490"
+            ;;
         *)
             echo "Unsupported architecture: $(uname -m)" >&2
             return 1
@@ -39,6 +46,7 @@ install_neovim_prebuilt() {
     NVIM_TMP="$(mktemp -d)"
     echo "Downloading neovim ${NVIM_VERSION} for $(uname -m)..."
     curl -fsSL "${NVIM_URL}" -o "${NVIM_TMP}/${NVIM_TARBALL}"
+    verify_sha256 "${NVIM_TMP}/${NVIM_TARBALL}" "${NVIM_SHA256}"
     sudo tar -C /usr/local --strip-components=1 -xzf "${NVIM_TMP}/${NVIM_TARBALL}"
     rm -rf "${NVIM_TMP}"
 }
@@ -51,7 +59,7 @@ install_neovim_from_source() {
     echo "Building neovim ${NVIM_VERSION} from source (16KB memory pages detected)..."
     sudo apt install --yes ninja-build gettext cmake unzip
     NVIM_SRC="$(mktemp -d)"
-    git clone --depth 1 --branch "v${NVIM_VERSION}" https://github.com/neovim/neovim "${NVIM_SRC}"
+    git_clone_pinned "https://github.com/neovim/neovim.git" "${NVIM_COMMIT}" "${NVIM_SRC}"
     make -C "${NVIM_SRC}" CMAKE_BUILD_TYPE=RelWithDebInfo
     sudo make -C "${NVIM_SRC}" install
     rm -rf "${NVIM_SRC}"
@@ -83,26 +91,39 @@ fi
 # on newer systems (glibc is backward compatible) and builds every parser we
 # need. Pick it when the system glibc is too old for the latest CLI.
 install_tree_sitter_cli() {
-    local glibc
+    local glibc arch
     glibc="$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}')"
+    arch="$(uname -m)"
     if [ -n "${glibc}" ] && [ "$(printf '%s\n2.39\n' "${glibc}" | sort -V | head -n1)" != "2.39" ]; then
         TS_VERSION="0.24.7"  # glibc < 2.39
+        case "${arch}" in
+            x86_64)  TS_ASSET="tree-sitter-linux-x64.gz";   TS_SHA256="628fa0e1c4d78b5d4f7de64b6ab42fc050e3bee14cb92a076beb82d762d76d69" ;;
+            aarch64) TS_ASSET="tree-sitter-linux-arm64.gz"; TS_SHA256="bad9cd53adcbd18df33084bb811b8cf7868fffd79437acfc83ac1025e7574c78" ;;
+            *)
+                echo "Unsupported architecture for tree-sitter CLI: ${arch}" >&2
+                return 1
+                ;;
+        esac
     else
         TS_VERSION="0.26.9"  # glibc >= 2.39 (or undetectable)
+        case "${arch}" in
+            x86_64)  TS_ASSET="tree-sitter-linux-x64.gz";   TS_SHA256="9ce82137caa65864e7ca8b869fd391cef88c9bd2a01c4371b9c4dd26c2585efb" ;;
+            aarch64) TS_ASSET="tree-sitter-linux-arm64.gz"; TS_SHA256="c8feeb32115958cb44442ca4d68f6d66cf7605dbd65681e62342181ebdd6db3b" ;;
+            *)
+                echo "Unsupported architecture for tree-sitter CLI: ${arch}" >&2
+                return 1
+                ;;
+        esac
     fi
-    case "$(uname -m)" in
-        x86_64)  TS_ASSET="tree-sitter-linux-x64.gz"   ;;
-        aarch64) TS_ASSET="tree-sitter-linux-arm64.gz" ;;
-        *)
-            echo "Unsupported architecture for tree-sitter CLI: $(uname -m)" >&2
-            return 1
-            ;;
-    esac
     TS_URL="https://github.com/tree-sitter/tree-sitter/releases/download/v${TS_VERSION}/${TS_ASSET}"
+    TS_TMP="$(mktemp -d)"
+    echo "Downloading tree-sitter CLI ${TS_VERSION} for ${arch}..."
+    curl -fsSL "${TS_URL}" -o "${TS_TMP}/${TS_ASSET}"
+    verify_sha256 "${TS_TMP}/${TS_ASSET}" "${TS_SHA256}"
+    gunzip -c "${TS_TMP}/${TS_ASSET}" > "${TS_TMP}/tree-sitter"
     mkdir -p "${HOME}/.local/bin"
-    echo "Downloading tree-sitter CLI ${TS_VERSION} for $(uname -m)..."
-    curl -fsSL "${TS_URL}" | gunzip > "${HOME}/.local/bin/tree-sitter"
-    chmod +x "${HOME}/.local/bin/tree-sitter"
+    install -m 755 "${TS_TMP}/tree-sitter" "${HOME}/.local/bin/tree-sitter"
+    rm -rf "${TS_TMP}"
     echo "tree-sitter CLI installed: $("${HOME}/.local/bin/tree-sitter" --version)"
 }
 
@@ -129,8 +150,14 @@ DELTA_VERSION="0.19.2"
 
 install_delta() {
     case "$(uname -m)" in
-        x86_64)  DELTA_DEB="git-delta_${DELTA_VERSION}_amd64.deb" ;;
-        aarch64) DELTA_DEB="git-delta_${DELTA_VERSION}_arm64.deb" ;;
+        x86_64)
+            DELTA_DEB="git-delta_${DELTA_VERSION}_amd64.deb"
+            DELTA_SHA256="ea4f0222950ee750a3d38dd80d03bce4cee07a3f63928fc47548383bcaf23093"
+            ;;
+        aarch64)
+            DELTA_DEB="git-delta_${DELTA_VERSION}_arm64.deb"
+            DELTA_SHA256="0edc36cf514f1bd84becac3e94ee8ae9f8818c6a1f99f7b2ee67b362afa253d3"
+            ;;
         *)
             echo "Unsupported architecture for delta: $(uname -m)" >&2
             return 1
@@ -140,6 +167,7 @@ install_delta() {
     DELTA_TMP="$(mktemp -d)"
     echo "Downloading delta ${DELTA_VERSION} for $(uname -m)..."
     curl -fsSL "${DELTA_URL}" -o "${DELTA_TMP}/${DELTA_DEB}"
+    verify_sha256 "${DELTA_TMP}/${DELTA_DEB}" "${DELTA_SHA256}"
     sudo dpkg -i "${DELTA_TMP}/${DELTA_DEB}"
     rm -rf "${DELTA_TMP}"
 }
@@ -156,8 +184,14 @@ WORKTRUNK_VERSION="0.85.1"
 
 install_worktrunk() {
     case "$(uname -m)" in
-        x86_64)  WT_TARGET="x86_64-unknown-linux-musl"  ;;
-        aarch64) WT_TARGET="aarch64-unknown-linux-musl" ;;
+        x86_64)
+            WT_TARGET="x86_64-unknown-linux-musl"
+            WT_SHA256="abda9cc2e5f1193d3634def3c4da0bddcfe00c5c223bd79824f3b4122c9b8122"
+            ;;
+        aarch64)
+            WT_TARGET="aarch64-unknown-linux-musl"
+            WT_SHA256="359e36e01b95b9ae4d52fef8ecc53d91b628a4e133a231dc636c990dd20c25fb"
+            ;;
         *)
             echo "Unsupported architecture for worktrunk: $(uname -m)" >&2
             return 1
@@ -167,6 +201,7 @@ install_worktrunk() {
     WT_TMP="$(mktemp -d)"
     echo "Downloading worktrunk ${WORKTRUNK_VERSION} for $(uname -m)..."
     curl -fsSL "${WT_URL}" -o "${WT_TMP}/worktrunk.tar.xz"
+    verify_sha256 "${WT_TMP}/worktrunk.tar.xz" "${WT_SHA256}"
     tar -C "${WT_TMP}" -xJf "${WT_TMP}/worktrunk.tar.xz"
     mkdir -p "${HOME}/.local/bin"
     install -m 755 "${WT_TMP}/worktrunk-${WT_TARGET}/wt" "${HOME}/.local/bin/wt"
@@ -182,17 +217,47 @@ else
 fi
 
 # Node: required by Mason for basedpyright, jsonls, yamlls LSP servers.
+# Install directly from official nodejs.org release tarball with SHA-256 verification
+# instead of piping a remote NodeSource script to sudo bash.
 # Non-fatal: ruff (Python linting) works without node; LSP servers install on first interactive launch.
+NODE_VERSION="26.15.0"
+
+install_node() {
+    case "$(uname -m)" in
+        x86_64)
+            NODE_ARCH="x64"
+            NODE_SHA256="8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6"
+            ;;
+        aarch64)
+            NODE_ARCH="arm64"
+            NODE_SHA256="9e5b85bcf94d014fa1790a3215f9d72974ad5832fa9f9b9459fa01d415fd30af"
+            ;;
+        *)
+            echo "Unsupported architecture for node: $(uname -m)" >&2
+            return 1
+            ;;
+    esac
+    NODE_TARBALL="node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz"
+    NODE_URL="https://nodejs.org/dist/v${NODE_VERSION}/${NODE_TARBALL}"
+    NODE_TMP="$(mktemp -d)"
+    echo "Downloading node ${NODE_VERSION} for $(uname -m)..."
+    curl -fsSL "${NODE_URL}" -o "${NODE_TMP}/${NODE_TARBALL}"
+    verify_sha256 "${NODE_TMP}/${NODE_TARBALL}" "${NODE_SHA256}"
+    sudo tar -C /usr/local --strip-components=1 -xJf "${NODE_TMP}/${NODE_TARBALL}"
+    rm -rf "${NODE_TMP}"
+    echo "node installed: $(node --version)"
+}
+
 if ! command -v node > /dev/null; then
-    echo "Installing nodejs via NodeSource..."
-    curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - || true
-    sudo apt install --yes nodejs || true
+    install_node || true
 else
     echo "node already installed: $(node --version)"
 fi
 
 # Install Pyenv
 # POD_NAME check is to automatically skip pyenv when inside a k8s pod (generally not needed there).
+PYENV_COMMIT="579480993cecb3f229444625cda43114795a02fa"  # v2.9.0
+
 if [[ "${POD_NAME:=NONE}" == "NONE" ]] && [[ ! "${SKIP_PYENV:=0}" == "1"  ]] ; then
     sudo apt install --yes \
         `# the following are required for pyenv installs` \
@@ -211,7 +276,7 @@ if [[ "${POD_NAME:=NONE}" == "NONE" ]] && [[ ! "${SKIP_PYENV:=0}" == "1"  ]] ; t
     echo "Checking for pyenv..."
     if [ ! -d "$HOME/.pyenv" ] ; then
         echo "Looks like pyenv is not installed, proceeding with install"
-        curl https://pyenv.run | bash
+        git_clone_pinned "https://github.com/pyenv/pyenv.git" "${PYENV_COMMIT}" "${HOME}/.pyenv"
     else
         echo "pyenv seems to be installed"
     fi
@@ -223,10 +288,10 @@ if [[ "${POD_NAME:=NONE}" == "NONE" ]] && [[ ! "${SKIP_PYENV:=0}" == "1"  ]] ; t
     pyenv install -s "${PY3_VERSION}"
     pyenv global "${PY3_VERSION}"
 
-    pip install --upgrade pip
-    pip install --upgrade pipx
-    pipx install prek       # faster drop-in replacement for pre-commit
-    pipx install pre-commit  # keep pre-commit available for backwards compatibility
+    pip install --upgrade "pip==${PIP_VERSION}"
+    pip install --upgrade "pipx==${PIPX_VERSION}"
+    pipx install "prek==${PREK_VERSION}"             # faster drop-in replacement for pre-commit
+    pipx install "pre-commit==${PRE_COMMIT_VERSION}"  # keep pre-commit available for backwards compatibility
 else
     # Fallback is mainly for Docker builds.
     echo "Proceeding with fallback Python 3 install."
@@ -235,13 +300,38 @@ fi
 
 
 # Starship: cross-shell prompt (replaces powerlevel10k). Not reliably packaged in
-# apt, so install via the official script. Install to ~/.local/bin (already on
-# PATH, same as fd/bat/tree-sitter) so no sudo is needed - the default
-# /usr/local/bin target requires a tty for sudo and fails in headless/CI builds.
-if ! command -v starship > /dev/null; then
-    echo "Installing starship..."
+# apt; install statically-linked musl release from GitHub into ~/.local/bin.
+STARSHIP_VERSION="1.28.0"
+
+install_starship() {
+    case "$(uname -m)" in
+        x86_64)
+            STARSHIP_TARGET="x86_64-unknown-linux-musl"
+            STARSHIP_SHA256="fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04"
+            ;;
+        aarch64)
+            STARSHIP_TARGET="aarch64-unknown-linux-musl"
+            STARSHIP_SHA256="d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a35ea20a499"
+            ;;
+        *)
+            echo "Unsupported architecture for starship: $(uname -m)" >&2
+            return 1
+            ;;
+    esac
+    STARSHIP_URL="https://github.com/starship/starship/releases/download/v${STARSHIP_VERSION}/starship-${STARSHIP_TARGET}.tar.gz"
+    STARSHIP_TMP="$(mktemp -d)"
+    echo "Downloading starship ${STARSHIP_VERSION} for $(uname -m)..."
+    curl -fsSL "${STARSHIP_URL}" -o "${STARSHIP_TMP}/starship.tar.gz"
+    verify_sha256 "${STARSHIP_TMP}/starship.tar.gz" "${STARSHIP_SHA256}"
+    tar -C "${STARSHIP_TMP}" -xzf "${STARSHIP_TMP}/starship.tar.gz"
     mkdir -p "${HOME}/.local/bin"
-    curl -sS https://starship.rs/install.sh | sh -s -- -y -b "${HOME}/.local/bin"
+    install -m 755 "${STARSHIP_TMP}/starship" "${HOME}/.local/bin/starship"
+    rm -rf "${STARSHIP_TMP}"
+    echo "starship installed: $("${HOME}/.local/bin/starship" --version | head -1)"
+}
+
+if ! command -v starship > /dev/null; then
+    install_starship
 else
     echo "starship already installed: $(starship --version | head -1)"
 fi
@@ -252,11 +342,10 @@ echo -e "\nChecking for oh my zsh..."
 
 if [ ! -d "${HOME}/.oh-my-zsh" ]; then
     echo "Could not find oh-my-zsh dir. Installing..."
-    export RUNZSH=no  # by default, it runs zsh directly and this script does not continue
-    sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+    git_clone_pinned "https://github.com/ohmyzsh/ohmyzsh.git" "${OMZ_COMMIT}" "${HOME}/.oh-my-zsh"
     echo "Installing oh-my-zsh plugins..."
-    git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions "${HOME}/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
-    git clone --depth=1 https://github.com/peterhurford/git-it-on.zsh "${HOME}/.oh-my-zsh/custom/plugins/git-it-on"
+    git_clone_pinned "https://github.com/zsh-users/zsh-autosuggestions.git" "${ZSH_AUTOSUGGESTIONS_COMMIT}" "${HOME}/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
+    git_clone_pinned "https://github.com/peterhurford/git-it-on.zsh.git" "${GIT_IT_ON_COMMIT}" "${HOME}/.oh-my-zsh/custom/plugins/git-it-on"
 else
     echo "oh my zsh already installed, skipping"
 fi
@@ -292,9 +381,10 @@ mkdir -p "${HOME}/.config"
 cp -r dotfiles/config/nvim "${NVIM_CONFIG_DIR}"
 
 # Best-effort headless plugin presync; Mason LSP installs are skipped when headless.
+# Uses `restore` (not `sync`) to install the exact commits pinned in lazy-lock.json.
 # Put ~/.local/bin on PATH so nvim-treesitter finds the tree-sitter CLI during presync.
 echo "Pre-syncing neovim plugins (best-effort)..."
-PATH="${HOME}/.local/bin:${PATH}" timeout 120 nvim --headless "+Lazy! sync" +qa 2>/dev/null || true
+PATH="${HOME}/.local/bin:${PATH}" timeout 120 nvim --headless "+Lazy! restore" +qa 2>/dev/null || true
 
 
 # Deploy global Git attributes and ignore rules.

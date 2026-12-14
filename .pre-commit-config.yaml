@@ -1,21 +1,21 @@
 repos:
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1
     hooks:
       - id: gitleaks
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v2.3.0
+    rev: d6d3bd94604578adbd918c5a00d531d98350d86f # frozen: v2.3.0
     hooks:
       - id: end-of-file-fixer
       - id: trailing-whitespace
   - repo: https://github.com/hadolint/hadolint
-    rev: v2.12.0
+    rev: b3555ba9c2bfd9401e79f2f0da68dd1ae38e10c7 # frozen: v2.12.0
     hooks:
       - id: hadolint-docker
         # DL3008: Pin versions in apt-get install.
         args: ["--ignore", "DL3008"]
   - repo: https://github.com/koalaman/shellcheck-precommit
-    rev: v0.10.0
+    rev: 2491238703a5d3415bb2b7ff11388bf775372f29 # frozen: v0.10.0
     hooks:
       - id: shellcheck
         args: ["-x"]

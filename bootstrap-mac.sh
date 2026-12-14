@@ -5,10 +5,17 @@ set -eu
 source bootstrap-common.sh
 
 # Homebrew
+HOMEBREW_INSTALL_COMMIT="6096e4c85b4908be92dafd6e9a49633622a0003e"
+HOMEBREW_INSTALL_SHA256="1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b"
+
 echo "Checking for Homebrew..."
 if ! command -v brew > /dev/null ; then
     echo "Looks like homebrew is not installed, proceeding with install."
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    BREW_TMP="$(mktemp -d)"
+    curl -fsSL "https://raw.githubusercontent.com/Homebrew/install/${HOMEBREW_INSTALL_COMMIT}/install.sh" -o "${BREW_TMP}/install.sh"
+    verify_sha256 "${BREW_TMP}/install.sh" "${HOMEBREW_INSTALL_SHA256}"
+    /bin/bash "${BREW_TMP}/install.sh"
+    rm -rf "${BREW_TMP}"
 else
     echo "Homebrew seems to be installed, trying to update.."
     brew update
@@ -57,10 +64,10 @@ fi
 
 pyenv install -s "${PY3_VERSION}"
 pyenv global "${PY3_VERSION}"
-pip install --upgrade pip
-pip install --upgrade pipx
-pipx install prek       # faster drop-in replacement for pre-commit
-pipx install pre-commit  # keep pre-commit available for backwards compatibility
+pip install --upgrade "pip==${PIP_VERSION}"
+pip install --upgrade "pipx==${PIPX_VERSION}"
+pipx install "prek==${PREK_VERSION}"             # faster drop-in replacement for pre-commit
+pipx install "pre-commit==${PRE_COMMIT_VERSION}"  # keep pre-commit available for backwards compatibility
 
 
 # Zsh
@@ -68,12 +75,10 @@ echo -e "\nChecking for oh my zsh..."
 
 if [ ! -d "${HOME}/.oh-my-zsh" ]; then
     echo "Could not find oh-my-zsh dir. Installing..."
-    export CHSH=no  # chsh is no longer needed since MacOS Catalina
-    export RUNZSH=no  # by default, it runs zsh directly and this script does not continue
-    sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+    git_clone_pinned "https://github.com/ohmyzsh/ohmyzsh.git" "${OMZ_COMMIT}" "${HOME}/.oh-my-zsh"
     echo "Installing oh-my-zsh plugins..."
-    git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions "${HOME}/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
-    git clone --depth=1 https://github.com/peterhurford/git-it-on.zsh "${HOME}/.oh-my-zsh/custom/plugins/git-it-on"
+    git_clone_pinned "https://github.com/zsh-users/zsh-autosuggestions.git" "${ZSH_AUTOSUGGESTIONS_COMMIT}" "${HOME}/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
+    git_clone_pinned "https://github.com/peterhurford/git-it-on.zsh.git" "${GIT_IT_ON_COMMIT}" "${HOME}/.oh-my-zsh/custom/plugins/git-it-on"
 else
     echo "oh my zsh already installed, skipping"
 fi
@@ -105,11 +110,12 @@ mkdir -p "${HOME}/.config"
 cp -r dotfiles/config/nvim "${NVIM_CONFIG_DIR}"
 
 # Best-effort headless plugin presync; Mason LSP installs are skipped when headless.
+# Uses `restore` (not `sync`) to install the exact commits pinned in lazy-lock.json.
 echo "Pre-syncing neovim plugins (best-effort)..."
 if command -v timeout > /dev/null; then
-    timeout 120 nvim --headless "+Lazy! sync" +qa 2>/dev/null || true
+    timeout 120 nvim --headless "+Lazy! restore" +qa 2>/dev/null || true
 else
-    nvim --headless "+Lazy! sync" +qa 2>/dev/null || true
+    nvim --headless "+Lazy! restore" +qa 2>/dev/null || true
 fi
 
 # Enable repeating keys (disable the popup to select diacritics etc):
@@ -177,9 +183,45 @@ open -a Rectangle
 
 # Herdr: the app needs herdr-core (`hc`), which runs the terminals. Install it once;
 # after that the app keeps it current.
+HERDR_CORE_VERSION="0.1.23"
+
+install_herdr_core() {
+    case "$(uname -m)" in
+        arm64|aarch64)
+            HC_ARCH="aarch64"
+            HC_SHA256="42627cb9328d181b80aaa82f64e4f404fd7df12f9f8c723269d7208d5ea76d09"
+            ;;
+        x86_64)
+            HC_ARCH="x86_64"
+            HC_SHA256="e0fb56a1ed6209bfff082ad78344e2b5847fbe3122db55df355d5bbb4c2a8e33"
+            ;;
+        *)
+            echo "Unsupported architecture for herdr-core: $(uname -m)" >&2
+            return 1
+            ;;
+    esac
+    HC_URL="https://releases.herdr.dev/core/${HERDR_CORE_VERSION}/herdr-core-macos-${HC_ARCH}.tar.gz"
+    HC_TMP="$(mktemp -d)"
+    echo "Downloading herdr-core ${HERDR_CORE_VERSION} for ${HC_ARCH}..."
+    curl -fsSL "${HC_URL}" -o "${HC_TMP}/herdr-core.tar.gz"
+    verify_sha256 "${HC_TMP}/herdr-core.tar.gz" "${HC_SHA256}"
+    tar -xzf "${HC_TMP}/herdr-core.tar.gz" -C "${HC_TMP}"
+    /usr/bin/codesign --verify --strict \
+        -R '=identifier "dev.herdr.core" and anchor apple generic and certificate leaf[subject.OU] = "2W9652Q7QR"' \
+        "${HC_TMP}/Herdr Core.app"
+    mkdir -p "${HOME}/.local/bin"
+    "${HC_TMP}/Herdr Core.app/Contents/MacOS/herdr-core" --hc-install-bundle \
+        "${HC_TMP}/Herdr Core.app/Contents/MacOS/herdr-core" \
+        "${HOME}/.local/bin/herdr-core"
+    if ! command -v hc > /dev/null 2>&1 && [ ! -e "${HOME}/.local/bin/hc" ]; then
+        ln -s herdr-core "${HOME}/.local/bin/hc"
+    fi
+    rm -rf "${HC_TMP}"
+}
+
 echo -e "\nConfiguring Herdr..."
 if [ ! -e "${HOME}/.local/bin/herdr-core" ] && ! command -v herdr-core > /dev/null; then
-    curl -fsSL https://releases.herdr.dev/core/install.sh | sh
+    install_herdr_core
 fi
 
 mkdir -p "${HOME}/.config/herdr-app/layouts"
