@@ -21,6 +21,10 @@ opt.undofile = true         -- persistent undo
 -- Cursor shape: block in normal, bar in insert (replaces the old t_SI/t_EI escape sequences).
 opt.guicursor = "n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50"
 
+-- Disable the legacy Python 3 remote-plugin provider so ftplugin/python.vim doesn't
+-- probe every python* shim on PATH at startup.
+vim.g.loaded_python3_provider = 0
+
 -- Filetype-specific settings (replaces the au BufNewFile,BufRead blocks in .vimrc).
 local ft = vim.api.nvim_create_augroup("UserFiletypeSettings", { clear = true })
 
