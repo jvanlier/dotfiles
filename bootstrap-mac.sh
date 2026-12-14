@@ -40,7 +40,8 @@ brew install \
     shellcheck `# shell script linter` \
     starship `# cross-shell prompt (replaces powerlevel10k)` \
     shellcheck `# shell script linter` \
-    tmux `# terminal multiplexer`
+    tmux `# terminal multiplexer` \
+    worktrunk `# git worktree management`
 brew install --cask \
     font-jetbrains-mono-nerd-font `# full Nerd Font glyph range for nvim-web-devicons and the starship prompt` \
     herdr-app `# Herdr: desktop app for terminals and coding agents (self-updating)`
@@ -118,10 +119,17 @@ defaults write -g ApplePressAndHoldEnabled -bool false
 defaults write -g KeyRepeat -int 2
 defaults write -g InitialKeyRepeat -int 20
 
-# Deploy global Git attributes and configure Markdown-aware diffs.
+# Deploy global Git attributes and ignore rules.
 mkdir -p "${HOME}/.config/git"
 cp dotfiles/config/git/attributes "${HOME}/.config/git/attributes"
 git config --global core.attributesFile "${HOME}/.config/git/attributes"
+cp dotfiles/config/git/ignore "${HOME}/.config/git/ignore"
+git config --global core.excludesFile "${HOME}/.config/git/ignore"
+
+# Deploy Worktrunk base config (loaded via WORKTRUNK_SYSTEM_CONFIG_PATH in .zshrc,
+# leaving ~/.config/worktrunk/config.toml untouched for machine-local overrides).
+mkdir -p "${HOME}/.config/worktrunk"
+cp dotfiles/config/worktrunk/config.base.toml "${HOME}/.config/worktrunk/config.base.toml"
 
 # Bat & Delta custom Iceberg syntax theme (delta reads bat's theme cache):
 BAT_THEMES_DIR="$(bat --config-dir)/themes"

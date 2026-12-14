@@ -1,0 +1,13 @@
+skip-commit-generation-prompt = true
+worktree-path = "{{ repo_path }}/../{{ branch | sanitize }}"
+
+[pre-start]
+pi-mcp = '''
+common_dir=$(git rev-parse --path-format=absolute --git-common-dir) || exit 0
+[ "$(basename "$common_dir")" = ".git" ] || exit 0
+[ "$(git -C "$common_dir" rev-parse --is-bare-repository)" = "true" ] || exit 0
+bare_root=$(dirname "$common_dir")
+[ -f "$bare_root/.pi/mcp.json" ] || exit 0
+[ ! -e .pi/mcp.json ] && [ ! -L .pi/mcp.json ] || exit 0
+mkdir -p .pi && ln -s "$bare_root/.pi/mcp.json" .pi/mcp.json
+'''
