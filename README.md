@@ -40,14 +40,25 @@ colors are configured separately in your terminal application.
 
 ## Git
 
-The bootstrap deploys global Git attributes to `~/.config/git/attributes`, including
-Markdown-aware diff hunk headers for `*.md` files. Git's generic diff heuristic can choose
-unrelated prose instead of nearby Markdown headings; this rule gives the `delta` pager
+The bootstrap deploys global Git attributes to `~/.config/git/attributes` (including
+Markdown-aware diff hunk headers for `*.md` files) and global Git ignore rules to
+`~/.config/git/ignore` (including `.pi/mcp.json` and `**/.claude/settings.local.json`).
+Git's generic diff heuristic can choose
+unrelated prose instead of nearby Markdown headings; the attributes rule gives the `delta` pager
 useful section context when rendering diffs. The bootstrap also deploys a custom `iceberg`
 syntax theme (`dotfiles/config/bat/themes/iceberg.tmTheme`, built with `bat cache --build`)
 shared by Bat and Delta, matching the Iceberg theme used by Neovim. File names, hunk
 markers, line numbers, and Delta's existing boxes and lines use Iceberg's cyan
 `#89b8c2`. This affects diff presentation only; repository-local attributes can override it.
+
+## Worktrunk
+
+Both bootstraps deploy `dotfiles/config/worktrunk/config.toml` to
+`~/.config/worktrunk/config.toml` (backing up any existing file first so machine-local
+`[projects.*]` entries are preserved). It configures sibling worktree paths and a
+`[pre-start]` hook (`pi-mcp`) that symlinks `<worktree>/.pi/mcp.json` to
+`<bare-root>/.pi/mcp.json` in bare-layout repositories, sharing Pi's project-level MCP
+config across worktrees without overwriting tracked `.pi/mcp.json` files.
 
 ## Neovim
 

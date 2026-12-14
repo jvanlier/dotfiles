@@ -266,10 +266,21 @@ echo "Pre-syncing neovim plugins (best-effort)..."
 PATH="${HOME}/.local/bin:${PATH}" timeout 120 nvim --headless "+Lazy! sync" +qa 2>/dev/null || true
 
 
-# Deploy global Git attributes and configure Markdown-aware diffs.
+# Deploy global Git attributes and ignore rules.
 mkdir -p "${HOME}/.config/git"
 cp dotfiles/config/git/attributes "${HOME}/.config/git/attributes"
 git config --global core.attributesFile "${HOME}/.config/git/attributes"
+cp dotfiles/config/git/ignore "${HOME}/.config/git/ignore"
+git config --global core.excludesFile "${HOME}/.config/git/ignore"
+
+# Deploy Worktrunk global config (back up existing file to preserve machine-local [projects.*] entries).
+WORKTRUNK_CONFIG="${HOME}/.config/worktrunk/config.toml"
+mkdir -p "${HOME}/.config/worktrunk"
+if [ -f "${WORKTRUNK_CONFIG}" ]; then
+    echo "Backing up existing worktrunk config to ${WORKTRUNK_CONFIG}.bak.${TS}"
+    cp "${WORKTRUNK_CONFIG}" "${WORKTRUNK_CONFIG}.bak.${TS}"
+fi
+cp dotfiles/config/worktrunk/config.toml "${WORKTRUNK_CONFIG}"
 
 # Bat & Delta custom Iceberg syntax theme (delta reads bat's theme cache):
 BAT_THEMES_DIR="$(PATH="${HOME}/.local/bin:${PATH}" bat --config-dir)/themes"
