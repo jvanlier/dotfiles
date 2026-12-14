@@ -66,7 +66,8 @@ The base config sets sibling worktree paths and a `[pre-start]` hook (`pi-mcp`) 
 when `<bare-root>/.pi/mcp.json` exists in a bare-layout repository, symlinks
 `<worktree>/.pi/mcp.json` to it — sharing Pi's project-level MCP config across worktrees
 without creating `.pi/` in repos that don't use it or overwriting tracked `.pi/mcp.json`
-files.
+files. Because `pre-start` only runs on worktree creation, run `wt hook pre-start` in
+existing worktrees to create the symlink there.
 
 ## Neovim
 
