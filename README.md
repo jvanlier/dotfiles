@@ -53,12 +53,15 @@ markers, line numbers, and Delta's existing boxes and lines use Iceberg's cyan
 
 ## Worktrunk
 
-Both bootstraps deploy `dotfiles/config/worktrunk/config.toml` to
-`~/.config/worktrunk/config.toml` (backing up any existing file first so machine-local
-`[projects.*]` entries are preserved). It configures sibling worktree paths and a
-`[pre-start]` hook (`pi-mcp`) that symlinks `<worktree>/.pi/mcp.json` to
-`<bare-root>/.pi/mcp.json` in bare-layout repositories, sharing Pi's project-level MCP
-config across worktrees without overwriting tracked `.pi/mcp.json` files.
+Both bootstraps install [Worktrunk](https://worktrunk.dev) (`wt`) — via Homebrew on macOS
+and the statically-linked GitHub release binary (`~/.local/bin/wt`) on Debian/Ubuntu — and
+deploy `dotfiles/config/worktrunk/config.toml` to `~/.config/worktrunk/config.toml`
+(backing up any existing file first so machine-local `[projects.*]` entries are preserved).
+`dotfiles/.zshrc` loads the `wt` shell integration automatically when `wt` is on `PATH`.
+The config sets sibling worktree paths and a `[pre-start]` hook (`pi-mcp`) that symlinks
+`<worktree>/.pi/mcp.json` to `<bare-root>/.pi/mcp.json` in bare-layout repositories,
+sharing Pi's project-level MCP config across worktrees without overwriting tracked
+`.pi/mcp.json` files.
 
 ## Neovim
 

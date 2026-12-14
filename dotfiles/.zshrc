@@ -110,6 +110,9 @@ alias kgn="\
   --label-columns node.kubernetes.io/role,kubernetes.io/arch,node.kubernetes.io/instance-type \
   --sort-by=\".status.conditions[?(@.reason == 'KubeletReady' )].lastTransitionTime\""
 
+# Worktrunk shell integration (directory switching & completions):
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+
 # Starship prompt (renders only on Enter; no SIGWINCH redraw on window resize).
 # To customize, edit ~/.config/starship.toml.
 eval "$(starship init zsh)"

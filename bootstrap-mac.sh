@@ -40,7 +40,8 @@ brew install \
     shellcheck `# shell script linter` \
     starship `# cross-shell prompt (replaces powerlevel10k)` \
     shellcheck `# shell script linter` \
-    tmux `# terminal multiplexer`
+    tmux `# terminal multiplexer` \
+    worktrunk `# git worktree management`
 brew install --cask \
     font-jetbrains-mono-nerd-font `# full Nerd Font glyph range for nvim-web-devicons and the starship prompt` \
     herdr-app `# Herdr: desktop app for terminals and coding agents (self-updating)`

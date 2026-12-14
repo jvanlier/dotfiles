@@ -150,6 +150,37 @@ else
     echo "delta already installed: $(delta --version)"
 fi
 
+# Worktrunk: CLI for Git worktree management. Not packaged in apt; install
+# statically-linked musl release from GitHub into ~/.local/bin.
+WORKTRUNK_VERSION="0.85.1"
+
+install_worktrunk() {
+    case "$(uname -m)" in
+        x86_64)  WT_TARGET="x86_64-unknown-linux-musl"  ;;
+        aarch64) WT_TARGET="aarch64-unknown-linux-musl" ;;
+        *)
+            echo "Unsupported architecture for worktrunk: $(uname -m)" >&2
+            return 1
+            ;;
+    esac
+    WT_URL="https://github.com/max-sixty/worktrunk/releases/download/v${WORKTRUNK_VERSION}/worktrunk-${WT_TARGET}.tar.xz"
+    WT_TMP="$(mktemp -d)"
+    echo "Downloading worktrunk ${WORKTRUNK_VERSION} for $(uname -m)..."
+    curl -fsSL "${WT_URL}" -o "${WT_TMP}/worktrunk.tar.xz"
+    tar -C "${WT_TMP}" -xJf "${WT_TMP}/worktrunk.tar.xz"
+    mkdir -p "${HOME}/.local/bin"
+    install -m 755 "${WT_TMP}/worktrunk-${WT_TARGET}/wt" "${HOME}/.local/bin/wt"
+    install -m 755 "${WT_TMP}/worktrunk-${WT_TARGET}/git-wt" "${HOME}/.local/bin/git-wt"
+    rm -rf "${WT_TMP}"
+    echo "worktrunk installed: $("${HOME}/.local/bin/wt" --version)"
+}
+
+if ! command -v wt > /dev/null; then
+    install_worktrunk
+else
+    echo "worktrunk already installed: $(wt --version)"
+fi
+
 # Node: required by Mason for basedpyright, jsonls, yamlls LSP servers.
 # Non-fatal: ruff (Python linting) works without node; LSP servers install on first interactive launch.
 if ! command -v node > /dev/null; then
