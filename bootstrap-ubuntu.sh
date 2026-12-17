@@ -361,6 +361,8 @@ cp dotfiles/.zshrc ~/.zshrc
 mkdir -p "${HOME}/.config"
 cp dotfiles/config/starship.toml ~/.config/starship.toml
 
+install_tmux_config
+
 # Workaround for a very specific instance where the oh-my-zsh installation post-install chsh does not work:
 if [[ "$(whoami)" == "jovyan" ]] ; then
     sudo chsh -s /bin/zsh jovyan
