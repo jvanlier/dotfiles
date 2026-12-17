@@ -21,6 +21,15 @@ export PROFILE_TASK='-m test.regrtest --pgo -j0'
 TS=$(date +'%Y-%m-%dT%H-%M-%S')
 export TS
 
+install_tmux_config() {
+    local config="${HOME}/.tmux.conf"
+    if [ -f "${config}" ] && ! cmp -s dotfiles/.tmux.conf "${config}"; then
+        echo "Backing up existing tmux config to ${config}.bak.${TS}"
+        cp -p "${config}" "${config}.bak.${TS}"
+    fi
+    install -m 644 dotfiles/.tmux.conf "${config}"
+}
+
 # Verify a downloaded file against an expected SHA-256 hex digest.
 # Uses sha256sum on Linux and falls back to shasum -a 256 on macOS.
 verify_sha256() {

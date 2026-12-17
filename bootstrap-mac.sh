@@ -94,6 +94,8 @@ cp dotfiles/.zshrc ~/.zshrc
 mkdir -p "${HOME}/.config"
 cp dotfiles/config/starship.toml ~/.config/starship.toml
 
+install_tmux_config
+
 
 # Neovim
 echo -e "\nConfiguring neovim..."

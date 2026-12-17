@@ -38,6 +38,14 @@ cp dotfiles/config/starship.toml ~/.config/starship.toml
 The next prompt uses the new colors. Terminal background and application interface
 colors are configured separately in your terminal application.
 
+## tmux
+
+Both bootstraps install `dotfiles/.tmux.conf` to `~/.tmux.conf`, backing up any
+existing config that differs. It enables true color for terminals reporting
+`xterm-256color` (including over SSH) and gives the status bar Iceberg colors.
+For a running tmux server, run `tmux source-file ~/.tmux.conf`, then detach and
+reattach to pick up the terminal capability change.
+
 ## Git
 
 The bootstrap deploys global Git attributes to `~/.config/git/attributes` (including
