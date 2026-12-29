@@ -54,8 +54,7 @@ brew install --cask \
     font-jetbrains-mono-nerd-font `# full Nerd Font glyph range for nvim-web-devicons and the starship prompt` \
     herdr-app `# Herdr: desktop app for terminals and coding agents (self-updating)`
 
-# Use Homebrew's uv even if an old standalone copy is earlier on PATH.
-PATH="$(brew --prefix uv)/bin:${PATH}" install_python_and_prek
+install_python_and_prek
 
 
 # Zsh

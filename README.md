@@ -17,7 +17,7 @@ On Debian or Ubuntu:
 ./bootstrap-ubuntu.sh
 ```
 
-On macOS, the bootstrap installs and uses [uv](https://docs.astral.sh/uv/) from Homebrew.
+On macOS, the bootstrap installs [uv](https://docs.astral.sh/uv/) through Homebrew.
 If you previously installed standalone `uv` and `uvx` in `~/.local/bin`, move those
 binaries off your `PATH` after installing the Homebrew formula. Leave uv's data
 directories intact so Homebrew's `uv` can reuse your tools and Python installs.
