@@ -30,8 +30,8 @@ brew install \
 	gnu-sed `# default sed differs from Linux equivalent` \
 	htop \
 	rectangle `# replacement for ShiftIt` \
-	postgresql `# requirement for pip install psycopg2-binary` \
-	libjpeg `# requirement for pip install pillow` \
+	postgresql `# dependency for psycopg2-binary` \
+	libjpeg `# dependency for Pillow` \
 	hadolint `# linter for Dockerfiles` \
 	dive `# useful tool to inspect docker images` \
 	ncdu `# ncurses du (find big files/dirs fast)` \
@@ -48,26 +48,13 @@ brew install \
     starship `# cross-shell prompt (replaces powerlevel10k)` \
     shellcheck `# shell script linter` \
     tmux `# terminal multiplexer` \
+    uv `# Python, project, and tool management` \
     worktrunk `# git worktree management`
 brew install --cask \
     font-jetbrains-mono-nerd-font `# full Nerd Font glyph range for nvim-web-devicons and the starship prompt` \
     herdr-app `# Herdr: desktop app for terminals and coding agents (self-updating)`
 
-# Pyenv
-echo "Checking for pyenv..."
-if ! command -v pyenv > /dev/null ; then
-    echo "Looks like pyenv is not installed, proceeding with install through brew."
-    brew install pyenv
-else
-    echo "pyenv seems to be installed"
-fi
-
-pyenv install -s "${PY3_VERSION}"
-pyenv global "${PY3_VERSION}"
-pip install --upgrade "pip==${PIP_VERSION}"
-pip install --upgrade "pipx==${PIPX_VERSION}"
-pipx install "prek==${PREK_VERSION}"             # faster drop-in replacement for pre-commit
-pipx install "pre-commit==${PRE_COMMIT_VERSION}"  # keep pre-commit available for backwards compatibility
+install_python_and_prek
 
 
 # Zsh

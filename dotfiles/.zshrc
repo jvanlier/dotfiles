@@ -75,21 +75,8 @@ export LANG=en_US.UTF-8
 # Needed for 256-color terminal support on Linux:
 export TERM='xterm-256color'
 
-# Pyenv:
-PYENV_ROOT="${HOME}/.pyenv"
-if [ -d "${PYENV_ROOT}" ] ; then
-    export PYENV_ROOT
-    export PATH="$PYENV_ROOT/bin:${PATH}"
-    eval "$(pyenv init --path)"
-fi
-
-# Pipx:
+# User-installed binaries, including uv tools:
 export PATH="$HOME/.local/bin:$PATH"
-
-# Poetry:
-export PATH="$HOME/.poetry/bin:$PATH"
-alias pr="poetry run"
-alias pycheck="poetry run black . && poetry run isort . && poetry run flake8 && poetry run pytest"
 
 # Neovim:
 export EDITOR=nvim

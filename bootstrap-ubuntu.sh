@@ -254,49 +254,38 @@ else
     echo "node already installed: $(node --version)"
 fi
 
-# Install Pyenv
-# POD_NAME check is to automatically skip pyenv when inside a k8s pod (generally not needed there).
-PYENV_COMMIT="579480993cecb3f229444625cda43114795a02fa"  # v2.9.0
+# uv: install the pinned musl release from GitHub into ~/.local/bin.
+UV_VERSION="0.14.0"
+UV_BIN_DIR="${HOME}/.local/bin"
 
-if [[ "${POD_NAME:=NONE}" == "NONE" ]] && [[ ! "${SKIP_PYENV:=0}" == "1"  ]] ; then
-    sudo apt install --yes \
-        `# the following are required for pyenv installs` \
-        zlib1g-dev \
-        libffi-dev \
-        libssl-dev \
-        `# the following are technically optional for pyenv installs, but not having them may cause problems:` \
-        libbz2-dev \
-        libsqlite3-dev \
-        libncursesw5-dev \
-        libreadline-dev \
-        liblz-dev \
-        lzma-dev \
-        liblzma-dev
+install_uv() {
+    local arch sha256 target archive tmp
+    arch="$(uname -m)"
+    case "${arch}" in
+        x86_64)  sha256="faea6f7a44be208b108a0356a889cad02491e558920276c8622cf8c9d2caca08" ;;
+        aarch64) sha256="b2e6fd5c9810c7a510850c23d53b673c46c38cbdf88c20c20a4e2f2fcc6c699c" ;;
+        *)
+            echo "Unsupported architecture for uv: ${arch}" >&2
+            return 1
+            ;;
+    esac
+    target="uv-${arch}-unknown-linux-musl"
+    archive="${target}.tar.gz"
+    tmp="$(mktemp -d)"
+    curl -fsSL "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/${archive}" -o "${tmp}/${archive}"
+    verify_sha256 "${tmp}/${archive}" "${sha256}"
+    tar -C "${tmp}" -xzf "${tmp}/${archive}"
+    mkdir -p "${UV_BIN_DIR}"
+    install -m 755 "${tmp}/${target}/uv" "${tmp}/${target}/uvx" "${UV_BIN_DIR}/"
+    rm -rf "${tmp}"
+}
 
-    echo "Checking for pyenv..."
-    if [ ! -d "$HOME/.pyenv" ] ; then
-        echo "Looks like pyenv is not installed, proceeding with install"
-        git_clone_pinned "https://github.com/pyenv/pyenv.git" "${PYENV_COMMIT}" "${HOME}/.pyenv"
-    else
-        echo "pyenv seems to be installed"
-    fi
-
-    export PYENV_ROOT="$HOME/.pyenv"
-    command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
-    eval "$(pyenv init -)"
-
-    pyenv install -s "${PY3_VERSION}"
-    pyenv global "${PY3_VERSION}"
-
-    pip install --upgrade "pip==${PIP_VERSION}"
-    pip install --upgrade "pipx==${PIPX_VERSION}"
-    pipx install "prek==${PREK_VERSION}"             # faster drop-in replacement for pre-commit
-    pipx install "pre-commit==${PRE_COMMIT_VERSION}"  # keep pre-commit available for backwards compatibility
-else
-    # Fallback is mainly for Docker builds.
-    echo "Proceeding with fallback Python 3 install."
-    sudo apt install --yes python3 python3-dev
+if [[ "$("${UV_BIN_DIR}/uv" --version 2>/dev/null || true) " != "uv ${UV_VERSION} "* ||
+      "$("${UV_BIN_DIR}/uvx" --version 2>/dev/null || true) " != "uvx ${UV_VERSION} "* ]]; then
+    install_uv
 fi
+export PATH="${UV_BIN_DIR}:${PATH}"
+install_python_and_prek
 
 
 # Starship: cross-shell prompt (replaces powerlevel10k). Not reliably packaged in

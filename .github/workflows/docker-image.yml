@@ -20,4 +20,4 @@ jobs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
     - name: Build Docker image
       run: |
-        docker build --tag dotfiles-${{ matrix.os }} --build-arg SKIP_PYENV=1 -f docker/${{ matrix.os }}/Dockerfile .
+        docker build --tag dotfiles-${{ matrix.os }} -f docker/${{ matrix.os }}/Dockerfile .

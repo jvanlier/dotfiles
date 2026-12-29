@@ -1,5 +1,4 @@
 -- Visual debugger (replaces the ideavimrc Debug/Run maps).
--- Requires: pip install debugpy in the project venv being debugged.
 
 return {
   {
@@ -26,9 +25,8 @@ return {
       dap.listeners.before.event_terminated["dapui_config"] = function() dapui.close() end
       dap.listeners.before.event_exited["dapui_config"] = function() dapui.close() end
 
-      -- Uses the active pyenv python; debugpy must be installed in the project venv.
-      local python_bin = vim.fn.exepath("python3") ~= "" and "python3" or "python"
-      require("dap-python").setup(python_bin)
+      -- uv supplies debugpy without adding it to the project's dependencies.
+      require("dap-python").setup("uv")
     end,
   },
 }
