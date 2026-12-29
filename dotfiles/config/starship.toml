@@ -131,7 +131,9 @@ format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 [python]
 symbol = ""
 style = "bg:blue"
-format = '[[ $symbol( $version)( \(#$virtualenv\)) ](fg:background bg:blue)]($style)'
+# Hide $version: without an active venv, Starship may show the PATH interpreter,
+# and a relative .venv lookup would only work at the project root.
+format = '[[ $symbol(\(#$virtualenv\)) ](fg:background bg:blue)]($style)'
 
 [docker_context]
 symbol = ""

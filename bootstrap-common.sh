@@ -10,11 +10,13 @@ TS=$(date +'%Y-%m-%dT%H-%M-%S')
 export TS
 
 install_python_and_prek() (
-    uv python install 3.11 3.12 3.13 3.14
+    local python_versions=(3.11 3.12 3.13 3.14)
+    uv python install "${python_versions[@]}"
+    uv python upgrade "${python_versions[@]}"
 
     # Pin the wheels attested to prek commit 1832213e1560131685110d2294c112390a6f2a72 (v0.6.1).
     # Verify the wheel itself so a moved tag cannot change what gets installed.
-    local platform wheel_tag wheel_path sha256 wheel tmp
+    local platform wheel_tag wheel_path sha256 wheel wheel_dir tmp
     platform="$(uname -s)-$(uname -m)"
     case "${platform}" in
         Darwin-arm64)
@@ -44,11 +46,17 @@ install_python_and_prek() (
     esac
 
     wheel="prek-0.6.1-py3-none-${wheel_tag}.whl"
-    tmp="$(mktemp -d)"
-    trap 'rm -rf -- "${tmp}"' EXIT
-    curl -fsSL "https://files.pythonhosted.org/packages/${wheel_path}/${wheel}" -o "${tmp}/${wheel}"
-    verify_sha256 "${tmp}/${wheel}" "${sha256}"
-    uv tool install --managed-python "${tmp}/${wheel}"
+    # uv records the wheel path for future tool upgrades, so keep it out of /tmp.
+    wheel_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/dotfiles/wheels"
+    if [[ ! -f "${wheel_dir}/${wheel}" ]] || ! verify_sha256 "${wheel_dir}/${wheel}" "${sha256}"; then
+        mkdir -p "${wheel_dir}"
+        tmp="$(mktemp -d "${wheel_dir}/.download.XXXXXX")"
+        trap 'rm -rf -- "${tmp}"' EXIT
+        curl -fsSL "https://files.pythonhosted.org/packages/${wheel_path}/${wheel}" -o "${tmp}/${wheel}"
+        verify_sha256 "${tmp}/${wheel}" "${sha256}"
+        mv -f "${tmp}/${wheel}" "${wheel_dir}/${wheel}"
+    fi
+    uv tool install --managed-python "${wheel_dir}/${wheel}"
 )
 
 install_tmux_config() {

@@ -17,8 +17,10 @@ On Debian or Ubuntu:
 ./bootstrap-ubuntu.sh
 ```
 
-Both bootstraps install [uv](https://docs.astral.sh/uv/) and use it to install
-Python 3.11, 3.12, 3.13, and 3.14. They also install [`prek`](https://github.com/j178/prek)
+Both bootstraps reuse [uv](https://docs.astral.sh/uv/) if available. Otherwise, macOS
+installs it with Homebrew and Linux installs a checksum-pinned release binary.
+The bootstrap installs Python 3.11, 3.12, 3.13, and 3.14, and upgrades each to the latest
+patch release supported by the installed uv. It also installs [`prek`](https://github.com/j178/prek)
 from a checksum-pinned wheel using uv-managed Python. `prek` reads the existing
 `.pre-commit-config.yaml`. For projects, use `uv sync` and `uv run` rather than relying
 on a globally selected Python.
@@ -28,7 +30,8 @@ on a globally selected Python.
 1. In your existing shell, run `pipx uninstall prek` if the old bootstrap
    installed it, so uv can take over the command. If `pre-commit` is still installed,
    remove it with `pipx uninstall pre-commit` or `uv tool uninstall pre-commit`,
-   depending on how you installed it.
+   depending on how you installed it. If you're replacing Poetry with uv, run
+   `pipx uninstall poetry` to remove the old Poetry CLI.
    Check `pipx list` for other tools. Uninstall any you no longer need and move
    any you want to keep to uv (`pipx uninstall TOOL`, then `uv tool install TOOL`).
 2. Rerun the bootstrap for your platform and open a new terminal.
