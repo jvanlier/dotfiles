@@ -256,6 +256,7 @@ fi
 
 # uv: install the pinned musl release from GitHub into ~/.local/bin.
 UV_VERSION="0.14.0"
+UV_BIN_DIR="${HOME}/.local/bin"
 
 install_uv() {
     local arch sha256 target archive tmp
@@ -274,15 +275,16 @@ install_uv() {
     curl -fsSL "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/${archive}" -o "${tmp}/${archive}"
     verify_sha256 "${tmp}/${archive}" "${sha256}"
     tar -C "${tmp}" -xzf "${tmp}/${archive}"
-    mkdir -p "${HOME}/.local/bin"
-    install -m 755 "${tmp}/${target}/uv" "${tmp}/${target}/uvx" "${HOME}/.local/bin/"
+    mkdir -p "${UV_BIN_DIR}"
+    install -m 755 "${tmp}/${target}/uv" "${tmp}/${target}/uvx" "${UV_BIN_DIR}/"
     rm -rf "${tmp}"
 }
 
-export PATH="${HOME}/.local/bin:${PATH}"
-if ! command -v uv > /dev/null; then
+if [[ "$("${UV_BIN_DIR}/uv" --version 2>/dev/null || true) " != "uv ${UV_VERSION} "* ||
+      "$("${UV_BIN_DIR}/uvx" --version 2>/dev/null || true) " != "uvx ${UV_VERSION} "* ]]; then
     install_uv
 fi
+export PATH="${UV_BIN_DIR}:${PATH}"
 install_python_and_prek
 
 

@@ -21,7 +21,8 @@ On macOS, the bootstrap installs [uv](https://docs.astral.sh/uv/) through Homebr
 If you previously installed standalone `uv` and `uvx` in `~/.local/bin`, move those
 binaries off your `PATH` after installing the Homebrew formula. Leave uv's data
 directories intact so Homebrew's `uv` can reuse your tools and Python installs.
-On Linux, the bootstrap reuses uv if available or installs a checksum-pinned release binary.
+On Linux, the bootstrap ensures the checksum-pinned releases of `uv` and `uvx` are
+installed in `~/.local/bin`, regardless of other versions on `PATH`.
 The bootstrap installs Python 3.11, 3.12, 3.13, and 3.14, and upgrades each to the latest
 patch release supported by the installed uv. It also installs [`prek`](https://github.com/j178/prek)
 from a checksum-pinned wheel using uv-managed Python. `prek` reads the existing
