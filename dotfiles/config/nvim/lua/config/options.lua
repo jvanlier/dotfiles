@@ -2,6 +2,7 @@
 
 local opt = vim.opt
 
+opt.mouse = ""              -- let the terminal handle mouse selection
 opt.number = true
 opt.relativenumber = true
 opt.ruler = true
