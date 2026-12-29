@@ -15,7 +15,4 @@ USER test
 
 COPY . .
 
-ARG SKIP_PYENV
-ENV SKIP_PYENV=$SKIP_PYENV
-
 RUN bash ./bootstrap-ubuntu.sh

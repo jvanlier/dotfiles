@@ -131,10 +131,7 @@ format = '[[ $symbol( $version) ](fg:background bg:blue)]($style)'
 [python]
 symbol = ""
 style = "bg:blue"
-# No $version: getting it runs `python --version` through the pyenv shim, which spawns
-# dozens of processes. With endpoint security scanning each one, that takes 0.3-1s per
-# prompt and can exceed command_timeout. Without $version, Starship never runs Python.
-format = '[[ $symbol(\(#$virtualenv\)) ](fg:background bg:blue)]($style)'
+format = '[[ $symbol( $version)( \(#$virtualenv\)) ](fg:background bg:blue)]($style)'
 
 [docker_context]
 symbol = ""

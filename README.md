@@ -17,9 +17,30 @@ On Debian or Ubuntu:
 ./bootstrap-ubuntu.sh
 ```
 
-The bootstrap installs both [`prek`](https://github.com/j178/prek), the preferred faster
-pre-commit-compatible runner, and `pre-commit` for backwards compatibility. Use `prek`
-with the existing `.pre-commit-config.yaml`; `pre-commit` remains available when needed.
+Both bootstraps install [uv](https://docs.astral.sh/uv/) and use it to install
+Python 3.11, 3.12, 3.13, and 3.14. They also install [`prek`](https://github.com/j178/prek)
+from a checksum-pinned wheel using uv-managed Python. `prek` reads the existing
+`.pre-commit-config.yaml`. For projects, use `uv sync` and `uv run` rather than relying
+on a globally selected Python.
+
+### Remove the old pyenv and pipx setup
+
+1. In your existing shell, run `pipx uninstall prek` if the old bootstrap
+   installed it, so uv can take over the command. If `pre-commit` is still installed,
+   remove it with `pipx uninstall pre-commit` or `uv tool uninstall pre-commit`,
+   depending on how you installed it.
+   Check `pipx list` for other tools. Uninstall any you no longer need and move
+   any you want to keep to uv (`pipx uninstall TOOL`, then `uv tool install TOOL`).
+2. Rerun the bootstrap for your platform and open a new terminal.
+3. Run `bash cleanup-legacy-python.sh` to preview, then
+   `bash cleanup-legacy-python.sh --apply` to remove the listed installations.
+
+Cleanup refuses to run while pipx environments remain or the uv replacements are
+missing. It uninstalls Homebrew's pyenv and pipx formulas if present and deletes
+`~/.pyenv` (including its Python versions) and the old pipx data directories.
+Project virtual environments that point to an old interpreter may need to be
+recreated with uv. The script does not edit custom shell startup files or remove
+system Python or pipx packages installed by other package managers.
 
 
 ## Shell prompt
@@ -87,7 +108,8 @@ Plugin manager: [lazy.nvim](https://github.com/folke/lazy.nvim) - auto-installs 
 Node.js is required for basedpyright, jsonls, and yamlls. The bootstrap installs it via NodeSource.
 If that fails (network restrictions), ruff still works without node.
 
-**Python debugging** requires `pip install debugpy` in each project's virtual environment.
+**Python debugging:** Launch Neovim from the project root. The debugger uses uv to run
+`debugpy` without adding it to the project's dependencies.
 
 **Linux only:** `fd-find` installs as `fdfind`; the bootstrap creates a `~/.local/bin/fd` symlink for telescope.
 
