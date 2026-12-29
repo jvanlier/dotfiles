@@ -48,16 +48,14 @@ brew install \
     starship `# cross-shell prompt (replaces powerlevel10k)` \
     shellcheck `# shell script linter` \
     tmux `# terminal multiplexer` \
+    uv `# Python, project, and tool management` \
     worktrunk `# git worktree management`
 brew install --cask \
     font-jetbrains-mono-nerd-font `# full Nerd Font glyph range for nvim-web-devicons and the starship prompt` \
     herdr-app `# Herdr: desktop app for terminals and coding agents (self-updating)`
 
-export PATH="${HOME}/.local/bin:${PATH}"
-if ! command -v uv > /dev/null; then
-    brew install uv
-fi
-install_python_and_prek
+# Use Homebrew's uv even if an old standalone copy is earlier on PATH.
+PATH="$(brew --prefix uv)/bin:${PATH}" install_python_and_prek
 
 
 # Zsh
